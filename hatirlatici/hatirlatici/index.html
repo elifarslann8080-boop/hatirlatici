@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Hatırlatıcı Uygulaması</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(244, 143, 177, 0.4);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #880e4f;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #c2185b;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .input-section {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid #f48fb1;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #f48fb1;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+            background: white;
+            color: #880e4f;
+        }
+
+        .input-group input:focus {
+            border-color: #ec407a;
+            box-shadow: 0 0 0 3px rgba(236, 64, 122, 0.2);
+        }
+
+        .input-group input::placeholder {
+            color: #f48fb1;
+        }
+
+        .btn {
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(236, 64, 122, 0.3);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #ec407a 0%, #e91e63 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-add:hover {
+            background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);
+            box-shadow: 0 12px 30px rgba(233, 30, 99, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-add:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .date-input {
+            padding: 12px 18px;
+            border: 2px solid #f48fb1;
+            border-radius: 50px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+            background: white;
+            color: #880e4f;
+            width: 100%;
+        }
+
+        .date-input:focus {
+            border-color: #ec407a;
+            box-shadow: 0 0 0 3px rgba(236, 64, 122, 0.2);
+        }
+
+        .reminders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .reminder-item {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            border: 2px solid #f48fb1;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .reminder-item:hover {
+            box-shadow: 0 8px 25px rgba(244, 143, 177, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .reminder-item.completed {
+            opacity: 0.6;
+            background: linear-gradient(135deg, #f8bbd0 0%, #f48fb1 100%);
+        }
+
+        .reminder-item.overdue {
+            border-color: #e91e63;
+            background: linear-gradient(135deg, #fce4ec 0%, #f48fb1 100%);
+        }
+
+        .reminder-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #ec407a;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .reminder-checkbox.checked {
+            background: linear-gradient(135deg, #ec407a 0%, #e91e63 100%);
+            border-color: #e91e63;
+        }
+
+        .reminder-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .reminder-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .reminder-text {
+            color: #880e4f;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            word-wrap: break-word;
+        }
+
+        .reminder-item.completed .reminder-text {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .reminder-date {
+            color: #c2185b;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .reminder-actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 20px;
+            min-width: auto;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f48fb1 0%, #ec407a 100%);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #ec407a 0%, #e91e63 100%);
+            box-shadow: 0 6px 15px rgba(236, 64, 122, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #c2185b;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .empty-state-subtext {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            border-radius: 15px;
+            border: 2px solid #f48fb1;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            color: #880e4f;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #c2185b;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 25px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .reminder-item {
+                flex-wrap: wrap;
+            }
+
+            .reminder-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [reminders, setReminders] = useState([]);
+            const [inputText, setInputText] = useState('');
+            const [inputDate, setInputDate] = useState('');
+
+            // LocalStorage'dan hatırlatıcıları yükle
+            useEffect(() => {
+                const savedReminders = localStorage.getItem('reminders');
+                if (savedReminders) {
+                    try {
+                        setReminders(JSON.parse(savedReminders));
+                    } catch (e) {
+                        console.error('Hatırlatıcılar yüklenirken hata oluştu:', e);
+                    }
+                }
+            }, []);
+
+            // Hatırlatıcılar değiştiğinde localStorage'a kaydet
+            useEffect(() => {
+                localStorage.setItem('reminders', JSON.stringify(reminders));
+            }, [reminders]);
+
+            // Bugünün tarihini formatla
+            const getTodayDate = () => {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+
+            // Tarihi Türkçe formatla
+            const formatDate = (dateString) => {
+                if (!dateString) return '';
+                const date = new Date(dateString + 'T00:00:00');
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return date.toLocaleDateString('tr-TR', options);
+            };
+
+            // Hatırlatıcı ekle
+            const addReminder = () => {
+                if (inputText.trim() === '') return;
+
+                const newReminder = {
+                    id: Date.now(),
+                    text: inputText.trim(),
+                    date: inputDate || null,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+
+                setReminders([...reminders, newReminder]);
+                setInputText('');
+                setInputDate('');
+            };
+
+            // Hatırlatıcı sil
+            const deleteReminder = (id) => {
+                setReminders(reminders.filter(reminder => reminder.id !== id));
+            };
+
+            // Hatırlatıcı durumunu değiştir
+            const toggleReminder = (id) => {
+                setReminders(reminders.map(reminder =>
+                    reminder.id === id
+                        ? { ...reminder, completed: !reminder.completed }
+                        : reminder
+                ));
+            };
+
+            // Süresi geçmiş mi kontrol et
+            const isOverdue = (dateString) => {
+                if (!dateString) return false;
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const reminderDate = new Date(dateString + 'T00:00:00');
+                return reminderDate < today;
+            };
+
+            // İstatistikler
+            const totalReminders = reminders.length;
+            const completedReminders = reminders.filter(r => r.completed).length;
+            const pendingReminders = totalReminders - completedReminders;
+
+            // Enter tuşu ile ekleme
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') {
+                    addReminder();
+                }
+            };
+
+            return (
+                <div className="app-container">
+                    <div className="header">
+                        <h1>💝 Hatırlatıcı</h1>
+                        <p>Yapılacaklarınızı unutmayın</p>
+                    </div>
+
+                    <div className="input-section">
+                        <div className="input-group">
+                            <input
+                                type="text"
+                                placeholder="Hatırlatıcı ekleyin..."
+                                value={inputText}
+                                onChange={(e) => setInputText(e.target.value)}
+                                onKeyPress={handleKeyPress}
+                            />
+                        </div>
+                        <input
+                            type="date"
+                            className="date-input"
+                            value={inputDate}
+                            onChange={(e) => setInputDate(e.target.value)}
+                            min={getTodayDate()}
+                        />
+                        <button
+                            className="btn btn-add"
+                            onClick={addReminder}
+                            disabled={inputText.trim() === ''}
+                        >
+                            ➕ Hatırlatıcı Ekle
+                        </button>
+                    </div>
+
+                    {totalReminders > 0 && (
+                        <div className="stats">
+                            <div className="stat-item">
+                                <div className="stat-value">{totalReminders}</div>
+                                <div className="stat-label">Toplam</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-value">{pendingReminders}</div>
+                                <div className="stat-label">Bekleyen</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-value">{completedReminders}</div>
+                                <div className="stat-label">Tamamlanan</div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="reminders-list">
+                        {reminders.length === 0 ? (
+                            <div className="empty-state">
+                                <div className="empty-state-icon">📝</div>
+                                <div className="empty-state-text">Henüz hatırlatıcı yok</div>
+                                <div className="empty-state-subtext">Yukarıdan yeni hatırlatıcı ekleyin</div>
+                            </div>
+                        ) : (
+                            reminders.map(reminder => (
+                                <div
+                                    key={reminder.id}
+                                    className={`reminder-item ${reminder.completed ? 'completed' : ''} ${!reminder.completed && reminder.date && isOverdue(reminder.date) ? 'overdue' : ''}`}
+                                >
+                                    <div
+                                        className={`reminder-checkbox ${reminder.completed ? 'checked' : ''}`}
+                                        onClick={() => toggleReminder(reminder.id)}
+                                    />
+                                    <div className="reminder-content">
+                                        <div className="reminder-text">{reminder.text}</div>
+                                        {reminder.date && (
+                                            <div className="reminder-date">
+                                                📅 {formatDate(reminder.date)}
+                                                {!reminder.completed && isOverdue(reminder.date) && (
+                                                    <span style={{ color: '#e91e63', fontWeight: 'bold', marginLeft: '5px' }}>
+                                                        (Süresi Geçti!)
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="reminder-actions">
+                                        <button
+                                            className="btn btn-small btn-delete"
+                                            onClick={() => deleteReminder(reminder.id)}
+                                        >
+                                            🗑️ Sil
+                                        </button>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
